@@ -1,4 +1,5 @@
 minimum_pre_commit_version: '4.7.0'
+default_install_hook_types: [pre-commit, commit-msg]
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -42,6 +43,12 @@ repos:
         entry: gitleaks dir --redact --verbose .
         stages: [manual]
         always_run: true
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: 33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8 # v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
 
   - repo: local
     hooks:

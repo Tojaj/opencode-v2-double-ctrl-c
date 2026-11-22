@@ -21,7 +21,9 @@ Checks are configured in [`.pre-commit-config.yaml`](.pre-commit-config.yaml).
 The first run downloads tools. Some hooks modify files; review the changes and
 rerun until all checks pass.
 
-Optionally install the commit hooks with `pre-commit install`.
+Optionally install the commit hooks with `pre-commit install --install-hooks`.
+The commit-message hook (`commit-msg` stage) only runs on `git commit`,
+not on `pre-commit run --all-files`.
 
 ## Commit messages
 

@@ -5,6 +5,8 @@ prompt, double press on an empty prompt exits. Read README.md for
 behavior, options, and installation, and CHANGELOG.md for version
 history.
 
+Read `AGENTS.local.md` if available.
+
 ## Contributing
 
 Read CONTRIBUTING.md when you are about to contribute (commit, etc.).

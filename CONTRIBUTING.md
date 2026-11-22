@@ -2,10 +2,11 @@
 
 ## Local checks
 
-Install Node dependencies (needed by the typecheck hook):
+Install Node dependencies (needed by the typecheck hook). Scripts are
+disabled because the typecheck does not need them:
 
 ```bash
-npm install
+npm install --ignore-scripts --no-audit --no-fund
 ```
 
 Install `pre-commit` following the [installation instructions](https://pre-commit.com/#install)

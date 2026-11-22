@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "opencode-v2-double-ctrl-c",
+  "version": "0.1.0",
+  "description": "Double-press ctrl+c to clear the prompt or exit the OpenCode v2 TUI (Claude Code / Codex CLI parity).",
+  "license": "MIT",
+  "type": "module",
+  "keywords": ["opencode", "opencode-plugin", "tui", "keybind", "productivity", "ctrl-c"],
+  "homepage": "https://github.com/tojaj/opencode-v2-double-ctrl-c",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tojaj/opencode-v2-double-ctrl-c.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tojaj/opencode-v2-double-ctrl-c/issues"
+  },
+  "exports": {
+    "./tui": "./src/tui.ts",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "README.md", "LICENSE", "CHANGELOG.md"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2"
+  },
+  "devDependencies": {
+    "@opencode/plugin": ">=2",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "opencode": ">=2"
+  }
+}

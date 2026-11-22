@@ -1,0 +1,79 @@
+# Double Ctrl+C (v2)
+
+Single `ctrl+c` clears the prompt; on an empty prompt the first press shows a toast and the second press within the window exits the OpenCode v2 TUI. With `interrupt: true`, an empty prompt while a turn is running interrupts first (Claude Code / Codex CLI parity).
+
+Based on / port of [tannerbruhn/opencode-double-ctrl-c](https://github.com/tannerbruhn/opencode-double-ctrl-c) for OpenCode v1. This fork targets **OpenCode v2 only** and is not compatible with v1 (`tui.json`).
+
+## Requirements
+
+- OpenCode `>=2`
+- TUI (this is a TUI-only plugin; it has no server part)
+
+## Install
+
+Preferred:
+
+```sh
+opencode plugin add opencode-v2-double-ctrl-c
+```
+
+Manual — add to your `cli.json` (`~/.config/opencode/cli.json` globally, not `tui.json` which no longer exists in v2):
+
+```json
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": ["opencode-v2-double-ctrl-c"]
+}
+```
+
+Then restart the TUI. A TUI-only package has no server entrypoint; the TUI loads `./tui` from its own `cli.json` config.
+
+## Options
+
+| Option      | Type    | Default  | Meaning                                              |
+| ----------- | ------- | -------- | ---------------------------------------------------- |
+| `window`    | number  | `1500`   | Double-press window in ms. Must be `> 0`.            |
+| `key`       | string  | `ctrl+c` | Binding for the shadowing command. Non-empty string. |
+| `interrupt` | boolean | `true`   | Interrupt a running turn on empty prompt (see below).|
+
+Invalid values fall back to defaults (the TUI never crashes on bad options).
+
+```json
+{
+  "plugins": [["opencode-v2-double-ctrl-c", { "window": 1500, "interrupt": true, "key": "ctrl+c" }]]
+}
+```
+
+## Difference from upstream
+
+Upstream default is `interrupt: false` (escape already interrupts in OpenCode). This fork defaults to **`true`** for Claude Code / Codex CLI parity.
+
+- `false`: empty prompt + running → 1st press arms exit (toast), 2nd exits. `ctrl+c` never interrupts; use `escape`.
+- `true`: empty prompt + running → 1st press dispatches `session.interrupt`, resets the timer, no toast. Next press arms, following press exits (3 presses to exit while busy). Idle behavior identical (2-press exit).
+
+Revert to upstream behavior:
+
+```json
+{
+  "plugins": [["opencode-v2-double-ctrl-c", { "interrupt": false }]]
+}
+```
+
+## If a single press still exits
+
+Another layer is winning over this plugin's `priority: 1000` shadowing command. Remove the host binding as a fallback (same as upstream README, but note the v2 dotted name — **not** v1 `app_exit`):
+
+```json
+{
+  "keybinds": { "app.exit": "ctrl+d,<leader>q" }
+}
+```
+
+## File-parts note (v1 parity)
+
+This plugin checks **text only**, like upstream v1. The v2 host `requestExit` clears when `text.length > 0 || draft.parts.some(file)` (`packages/tui/src/mini/footer.prompt.tsx:982`). Divergence: empty text + attached file → host would clear, this plugin arms/exits. Text present always clears on first press either way.
+
+## Support
+
+- Issues: `https://github.com/tojaj/opencode-v2-double-ctrl-c/issues`
+- Version history: see `CHANGELOG.md`

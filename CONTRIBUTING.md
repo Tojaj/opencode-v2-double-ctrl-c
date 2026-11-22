@@ -1,5 +1,27 @@
 # Contributing
 
+## Local checks
+
+Install Node dependencies (needed by the typecheck hook):
+
+```bash
+npm install
+```
+
+Install `pre-commit` following the [installation instructions](https://pre-commit.com/#install)
+(for example `sudo dnf install pre-commit` on Fedora). Then, from the
+repository root:
+
+```bash
+pre-commit run --all-files --show-diff-on-failure
+```
+
+Checks are configured in [`.pre-commit-config.yaml`](.pre-commit-config.yaml).
+The first run downloads tools. Some hooks modify files; review the changes and
+rerun until all checks pass.
+
+Optionally install the commit hooks with `pre-commit install`.
+
 ## Commit messages
 
 - Use clear, descriptive commit messages following Conventional Commits, with

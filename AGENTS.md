@@ -1,7 +1,7 @@
 # opencode-v2-double-ctrl-c
 
-Double-press `ctrl+c` for the OpenCode v2 TUI: single press clears the
-prompt, double press on an empty prompt exits. Read README.md for
+Double-press `ctrl+c` for the OpenCode v2 TUI: single press stashes the
+prompt (restorable), double press on an empty prompt exits. Read README.md for
 behavior, options, and installation, and CHANGELOG.md for version
 history.
 
@@ -15,8 +15,8 @@ Read CONTRIBUTING.md when you are about to contribute (commit, etc.).
 
 - This is a TUI-only plugin. Keep it dependency-light and keymap-only:
   no network access, no filesystem writes, no executable side effects
-  beyond dispatching the host `prompt.clear`, `session.interrupt`,
-  and `app.exit` commands.
+  beyond dispatching the host `prompt.stash` (fallback `prompt.clear`),
+  `session.interrupt`, and `app.exit` commands.
 - Keep the npm package name (`opencode-v2-double-ctrl-c`) reserved and
   in sync with the install snippets in README.md; the README tells
   users to install that name, so it must stay claimed.

@@ -5,6 +5,11 @@
   "description": "Double-press ctrl+c to clear the prompt or exit the OpenCode v2 TUI (Claude Code / Codex CLI parity).",
   "license": "MIT",
   "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "check": "tsc --noEmit",
+    "pack:check": "npm pack --dry-run"
+  },
   "keywords": ["opencode", "opencode-plugin", "tui", "keybind", "productivity", "ctrl-c"],
   "homepage": "https://github.com/tojaj/opencode-v2-double-ctrl-c",
   "repository": {

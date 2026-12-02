@@ -1,6 +1,7 @@
 import { Plugin } from "@opencode/plugin/tui"
 
 const DEFAULT_WINDOW = 1500
+const DEFAULT_TOAST_MAX = 2000
 const DEFAULT_KEY = "ctrl+c"
 const DEFAULT_INTERRUPT = true
 const DEFAULT_STASH = true
@@ -26,10 +27,11 @@ function readEditor(ctx: Plugin.Context): EditorLike | null | undefined {
   return renderer.currentFocusedEditor
 }
 
-function promptHasText(ctx: Plugin.Context): boolean {
+function promptState(ctx: Plugin.Context): "text" | "empty" | "unknown" {
   const editor = readEditor(ctx)
-  if (!editor || editor.isDestroyed) return false
-  return typeof editor.plainText === "string" && editor.plainText.length > 0
+  if (!editor || editor.isDestroyed) return "unknown"
+  if (typeof editor.plainText !== "string") return "unknown"
+  return editor.plainText.trim().length > 0 ? "text" : "empty"
 }
 
 function hasCommand(ctx: Plugin.Context, id: string): boolean {
@@ -63,7 +65,7 @@ function isSessionRunning(ctx: Plugin.Context): boolean {
   }
 }
 
-function resolveOptions(raw: Readonly<Record<string, any>>) {
+function resolveOptions(raw: Readonly<Record<string, unknown>>) {
   const windowRaw = raw.window
   const keyRaw = raw.key
   const interruptRaw = raw.interrupt
@@ -94,27 +96,49 @@ export default Plugin.define({
           group: "Plugin",
           bind: key,
           run() {
+            const toastDuration = Math.min(windowMs, DEFAULT_TOAST_MAX)
+            const state = promptState(ctx)
             // 1. Text present -> stash it (Codex parity), falling back to
             //    clear on hosts without `prompt.stash` (v1 parity:
             //    text-only check, file parts ignored — see README).
-            if (promptHasText(ctx)) {
+            //    Whitespace-only counts as empty (trimmed above).
+            if (state === "text") {
               armed = 0
               if (stash && hasCommand(ctx, "prompt.stash")) {
                 ctx.keymap.dispatch("prompt.stash")
                 ctx.ui.toast.show({
                   variant: "info",
                   message: stashRestoreHint(ctx),
-                  duration: windowMs,
+                  duration: toastDuration,
                 })
                 return
               }
               ctx.keymap.dispatch("prompt.clear")
               return
             }
+            // 1b. Unknown editor state -> fail safe: arm but never exit.
+            // If `currentFocusedEditor` disappears/renames upstream,
+            // treating it as empty would exit with unsent text. Instead
+            // just re-arm and tell the user; the host `app.exit` binding
+            // remains as an escape hatch.
+            if (state === "unknown") {
+              armed = Date.now()
+              ctx.ui.toast.show({
+                variant: "warning",
+                message: "prompt state unknown — not exiting",
+                duration: toastDuration,
+              })
+              return
+            }
             // 2. Empty prompt + running turn + interrupt:true -> interrupt.
             if (interrupt && isSessionRunning(ctx)) {
               armed = 0
               ctx.keymap.dispatch("session.interrupt")
+              ctx.ui.toast.show({
+                variant: "info",
+                message: "interrupted",
+                duration: toastDuration,
+              })
               return
             }
             // 3. Otherwise double-press to exit.
@@ -128,7 +152,7 @@ export default Plugin.define({
             ctx.ui.toast.show({
               variant: "info",
               message: `${key} again to exit`,
-              duration: windowMs,
+              duration: toastDuration,
             })
           },
         },

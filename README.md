@@ -47,7 +47,7 @@ Invalid values fall back to defaults (the TUI never crashes on bad options).
 
 ## Stash behavior (Codex parity)
 
-With text in the prompt, the first press dispatches `prompt.stash` instead of discarding it — restore with `prompt.stash.pop` (`Up` by default). A toast confirms the stash and shows your actual `prompt.stash.pop` binding when discoverable.
+With text in the prompt, the first press dispatches `prompt.stash` instead of discarding it — restore via the `Stash pop` command-palette entry (bind `prompt.stash.pop` to a key to make it one keystroke; it ships unbound). A toast confirms the stash and shows your actual `prompt.stash.pop` binding when you have one.
 
 - `stash: true` (default): stash when the host provides `prompt.stash`, otherwise fall back to `prompt.clear` on older hosts.
 - `stash: false`: always `prompt.clear` (destructive, upstream v1 behavior).
@@ -65,7 +65,7 @@ Revert to destructive clear:
 Upstream default is `interrupt: false` (escape already interrupts in OpenCode). This fork defaults to **`true`** for Claude Code / Codex CLI parity.
 
 - `false`: empty prompt + running → 1st press arms exit (toast), 2nd exits. `ctrl+c` never interrupts; use `escape`.
-- `true`: empty prompt + running → 1st press dispatches `session.interrupt`, resets the timer, no toast. Next press arms, following press exits (3 presses to exit while busy). Idle behavior identical (2-press exit).
+- `true`: empty prompt + running → 1st press dispatches `session.interrupt` with a toast, resets the timer. Next press arms, following press exits (3 presses to exit while busy). Idle behavior identical (2-press exit).
 
 Revert to upstream behavior:
 

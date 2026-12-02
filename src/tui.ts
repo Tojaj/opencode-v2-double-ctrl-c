@@ -1,7 +1,10 @@
 import { Plugin } from "@opencode/plugin/tui"
 
 const DEFAULT_WINDOW = 1500
-const DEFAULT_TOAST_MAX = 2000
+// Host shows 5s toasts when `duration` is omitted (toast.tsx); only the
+// arm-to-exit hint carries timing semantics, so only it sets one (capped
+// at the host default).
+const MAX_TOAST_DURATION = 5000
 const DEFAULT_KEY = "ctrl+c"
 const DEFAULT_INTERRUPT = true
 const DEFAULT_STASH = true
@@ -43,15 +46,17 @@ function hasCommand(ctx: Plugin.Context, id: string): boolean {
 }
 
 function stashRestoreHint(ctx: Plugin.Context): string {
-  // Prefer the user's actual binding when discoverable, otherwise fall back
-  // to the command name so the toast never hardcodes a wrong key.
+  // Prefer the user's actual binding when discoverable. Otherwise point at
+  // the palette entry by title: `prompt.stash.pop` ships with no default
+  // keybinding (`bind: false`), so naming the command ID or a key would
+  // send users down a dead end.
   try {
     const shortcuts = ctx.keymap.shortcuts("prompt.stash.pop")
-    if (shortcuts.length > 0) return `stashed — ${shortcuts[0]} to restore`
+    if (shortcuts.length > 0) return `stashed — press ${shortcuts[0]} to restore`
   } catch {
-    // Ignore and fall through to the command-name hint.
+    // Ignore and fall through to the palette hint.
   }
-  return "stashed — prompt.stash.pop to restore"
+  return `stashed — "Stash pop" in the palette restores it`
 }
 
 function isSessionRunning(ctx: Plugin.Context): boolean {
@@ -96,7 +101,6 @@ export default Plugin.define({
           group: "Plugin",
           bind: key,
           run() {
-            const toastDuration = Math.min(windowMs, DEFAULT_TOAST_MAX)
             const state = promptState(ctx)
             // 1. Text present -> stash it (Codex parity), falling back to
             //    clear on hosts without `prompt.stash` (v1 parity:
@@ -109,7 +113,6 @@ export default Plugin.define({
                 ctx.ui.toast.show({
                   variant: "info",
                   message: stashRestoreHint(ctx),
-                  duration: toastDuration,
                 })
                 return
               }
@@ -126,7 +129,6 @@ export default Plugin.define({
               ctx.ui.toast.show({
                 variant: "warning",
                 message: "prompt state unknown — not exiting",
-                duration: toastDuration,
               })
               return
             }
@@ -137,7 +139,6 @@ export default Plugin.define({
               ctx.ui.toast.show({
                 variant: "info",
                 message: "interrupted",
-                duration: toastDuration,
               })
               return
             }
@@ -152,7 +153,9 @@ export default Plugin.define({
             ctx.ui.toast.show({
               variant: "info",
               message: `${key} again to exit`,
-              duration: toastDuration,
+              // The only time-sensitive hint: mirror the exit window so it
+              // never promises (or hides) an arming that already expired.
+              duration: Math.min(windowMs, MAX_TOAST_DURATION),
             })
           },
         },

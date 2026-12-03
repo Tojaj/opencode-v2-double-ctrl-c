@@ -65,7 +65,7 @@ Revert to destructive clear:
 Upstream default is `interrupt: false` (escape already interrupts in OpenCode). This fork defaults to **`true`** for Claude Code / Codex CLI parity.
 
 - `false`: empty prompt + running → 1st press arms exit (toast), 2nd exits. `ctrl+c` never interrupts; use `escape`.
-- `true`: empty prompt + running → 1st press dispatches `session.interrupt` with a toast, resets the timer. Next press arms, following press exits (3 presses to exit while busy). Idle behavior identical (2-press exit).
+- `true`: empty prompt + running → same two-press interrupt as `escape`: 1st press arms (toast), 2nd press within 5s interrupts. While a turn is running `ctrl+c` never exits; once idle, the usual 2-press exit inside `window` applies. The host statusline names `esc`, but `ctrl+c` arms the same host counter. The 5s interrupt timing is the host's and is not affected by `window`.
 
 Revert to upstream behavior:
 

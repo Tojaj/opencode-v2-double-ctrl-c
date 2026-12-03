@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.1
+
+- Interrupt toast now matches the host two-press `Esc` behavior: it reads
+  `<key> again to interrupt` with a fixed 5s duration instead of falsely
+  claiming `interrupted` on the arming press. `window` still only affects
+  exit; the 5s interrupt timing is the host's.
+- README corrected: while a turn is running `ctrl+c` never exits (exit
+  applies once idle); the host statusline names `esc` but `ctrl+c` arms
+  the same host counter.
+
 ## 0.3.0
 
 - Fail-safe unknown prompt state: a missing/destroyed/unreadable editor

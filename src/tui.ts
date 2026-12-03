@@ -132,13 +132,18 @@ export default Plugin.define({
               })
               return
             }
-            // 2. Empty prompt + running turn + interrupt:true -> interrupt.
+            // 2. Empty prompt + running turn + interrupt:true -> arm/interrupt
+            //    like Esc: the host needs two `session.interrupt` dispatches
+            //    within 5s to actually interrupt, so one dispatch only arms.
             if (interrupt && isSessionRunning(ctx)) {
               armed = 0
               ctx.keymap.dispatch("session.interrupt")
               ctx.ui.toast.show({
                 variant: "info",
-                message: "interrupted",
+                message: `${key} again to interrupt`,
+                // Host two-press window is a fixed 5s (unlike the
+                // configurable exit `window`), so mirror that here.
+                duration: MAX_TOAST_DURATION,
               })
               return
             }

@@ -1,23 +1,33 @@
-# Double Ctrl+C (v2)
+# Double Ctrl+C for OpenCode v2
 
-Single `ctrl+c` stashes the prompt (restorable via `prompt.stash.pop`); on an empty prompt the first press shows a toast and the second press within the window exits the OpenCode v2 TUI. With `interrupt: true`, an empty prompt while a turn is running interrupts first (Claude Code / Codex CLI parity).
+**Stop quitting OpenCode by accident — by `ctrl+c`.**
 
-Based on / port of [tannerbruhn/opencode-double-ctrl-c](https://github.com/tannerbruhn/opencode-double-ctrl-c) for OpenCode v1. This fork targets **OpenCode v2 only** and is not compatible with v1 (`tui.json`).
+This is a plugin for the OpenCode v2 app (TUI). It makes `ctrl+c` safe to press: the first press never quits when you have something typed, and it never quits on a single press when the prompt is empty.
 
-## Requirements
+The 10-second install that ends accidental quits and feels familiar if you use Claude Code / Codex CLI.
 
-- OpenCode `>=2`
-- TUI (this is a TUI-only plugin; it has no server part)
+## What it does
+
+- **Typing something → `ctrl+c` saves it, never quits.** Your text is stashed so you can bring it back via “Stash pop” in the command palette (`prompt.stash.pop`). A small toast confirms it was saved.
+- **Empty prompt, nothing running → `ctrl+c` twice quits.** The first press shows “press again to exit”. The second press within a short moment quits.
+- **Empty prompt, agent running → `ctrl+c` twice stops the agent first.** The first press shows “press again to interrupt”. While the agent is running, `ctrl+c` never quits — quit again once it is idle.
+
+No network access, no files written, nothing running in the background.
+
+Requires OpenCode `>= 2`.
 
 ## Install
 
-Preferred:
+> [!NOTE]
+> TODO (pre-publish): the GitHub repo and npm package are not published yet. This section will be verified once they are online.
+
+Once published, preferred install:
 
 ```sh
 opencode plugin add opencode-v2-double-ctrl-c
 ```
 
-Manual — add to your `cli.json` (`~/.config/opencode/cli.json` globally, not `tui.json` which no longer exists in v2):
+Manual install — add to your `cli.json` (`~/.config/opencode/cli.json` for global use):
 
 ```json
 {
@@ -26,18 +36,11 @@ Manual — add to your `cli.json` (`~/.config/opencode/cli.json` globally, not `
 }
 ```
 
-Then restart the TUI. A TUI-only package has no server entrypoint; the TUI loads `./tui` from its own `cli.json` config.
+Then restart the TUI.
 
 ## Options
 
-| Option      | Type    | Default  | Meaning                                              |
-| ----------- | ------- | -------- | ---------------------------------------------------- |
-| `window`    | number  | `1500`   | Double-press window in ms. Must be `> 0`.            |
-| `key`       | string  | `ctrl+c` | Binding for the shadowing command. Non-empty string. |
-| `interrupt` | boolean | `true`   | Interrupt a running turn on empty prompt (see below).|
-| `stash`     | boolean | `true`   | Stash prompt text for restore instead of discarding. |
-
-Invalid values fall back to defaults (the TUI never crashes on bad options).
+Tune the plugin in the same `cli.json` file:
 
 ```json
 {
@@ -45,14 +48,16 @@ Invalid values fall back to defaults (the TUI never crashes on bad options).
 }
 ```
 
-## Stash behavior (Codex parity)
+| Option | Default | What it changes |
+| ------ | ------- | --------------- |
+| `window` | `1500` | How quickly the second press must follow to quit, in milliseconds. Lower is stricter. Must be `> 0`. |
+| `interrupt` | `true` | Empty prompt while the agent is running: stop the agent first (`true`), or offer to quit instead (`false`, then use `escape` to stop the agent). |
+| `stash` | `true` | What happens to typed text on `ctrl+c`: save it for restore (`true`), or discard it (`false`). |
+| `key` | `ctrl+c` | Which key is guarded. Must be a non-empty key string. |
 
-With text in the prompt, the first press dispatches `prompt.stash` instead of discarding it — restore via the `Stash pop` command-palette entry (bind `prompt.stash.pop` to a key to make it one keystroke; it ships unbound). A toast confirms the stash and shows your actual `prompt.stash.pop` binding when you have one.
+Bad values fall back to defaults — a typo never crashes the TUI.
 
-- `stash: true` (default): stash when the host provides `prompt.stash`, otherwise fall back to `prompt.clear` on older hosts.
-- `stash: false`: always `prompt.clear` (destructive, upstream v1 behavior).
-
-Revert to destructive clear:
+Revert to discarding text instead of saving it:
 
 ```json
 {
@@ -60,14 +65,7 @@ Revert to destructive clear:
 }
 ```
 
-## Difference from upstream
-
-Upstream default is `interrupt: false` (escape already interrupts in OpenCode). This fork defaults to **`true`** for Claude Code / Codex CLI parity.
-
-- `false`: empty prompt + running → 1st press arms exit (toast), 2nd exits. `ctrl+c` never interrupts; use `escape`.
-- `true`: empty prompt + running → same two-press interrupt as `escape`: 1st press arms (toast), 2nd press within 5s interrupts. While a turn is running `ctrl+c` never exits; once idle, the usual 2-press exit inside `window` applies. The host statusline names `esc`, but `ctrl+c` arms the same host counter. The 5s interrupt timing is the host's and is not affected by `window`.
-
-Revert to upstream behavior:
+Revert to never interrupting with `ctrl+c`:
 
 ```json
 {
@@ -75,9 +73,11 @@ Revert to upstream behavior:
 }
 ```
 
-## If a single press still exits
+Note: the exit timing follows `window`, while the interrupt confirmation timing is fixed by OpenCode itself.
 
-Another layer is winning over this plugin's `priority: 1000` shadowing command. Remove the host binding as a fallback (same as upstream README, but note the v2 dotted name — **not** v1 `app_exit`):
+## If a single press still quits
+
+Another keybinding is winning over this plugin. As a fallback, free up the built-in quit binding in `cli.json`:
 
 ```json
 {
@@ -85,11 +85,35 @@ Another layer is winning over this plugin's `priority: 1000` shadowing command. 
 }
 ```
 
-## File-parts note (v1 parity)
+## Development
 
-This plugin checks **text only**, like upstream v1. The v2 host `requestExit` clears when `text.length > 0 || draft.parts.some(file)` (`packages/tui/src/mini/footer.prompt.tsx:982`). Divergence: empty text + attached file → host would clear, this plugin arms/exits. Text present always stashes (or clears on fallback) on first press either way.
+No install needed for local testing — symlink this repo into a test project:
+
+```sh
+mkdir -p .opencode/plugins
+ln -s /path/to/opencode-v2-double-ctrl-c .opencode/plugins/opencode-v2-double-ctrl-c
+```
+
+Check it with:
+
+```sh
+ll .opencode/plugins/opencode-v2-double-ctrl-c
+# lrwxrwxrwx ... .opencode/plugins/opencode-v2-double-ctrl-c -> /path/to/opencode-v2-double-ctrl-c
+```
+
+Restart the TUI and the plugin loads from the symlink.
+
+## Notes
+
+- Attached files without typed text count as “empty” — the plugin looks at text only.
+- Whitespace-only input counts as empty.
+
+## Credits
+
+Inspired by `tannerbruhn/opencode-double-ctrl-c` for OpenCode v1. This plugin reworks the behavior for v2 only (v2-only, `interrupt: true` by default for Claude Code / Codex CLI-like muscle memory).
 
 ## Support
 
-- Issues: `https://github.com/tojaj/opencode-v2-double-ctrl-c/issues`
+- Issues: `https://github.com/tojaj/opencode-v2-double-ctrl-c/issues` (TODO: verify once the repo is published)
 - Version history: see `CHANGELOG.md`
+- License: MIT

@@ -1,18 +1,16 @@
-# Double Ctrl+C for OpenCode v2
+# Double Ctrl+C plugin for OpenCode v2
 
-**Stop quitting OpenCode by accident — by `ctrl+c`.**
+**Stop quitting OpenCode by accident**
 
-This is a plugin for the OpenCode v2 app (TUI). It makes `ctrl+c` safe to press: the first press never quits when you have something typed, and it never quits on a single press when the prompt is empty.
+This is a plugin for the OpenCode v2 (CLI/TUI) that makes `ctrl+c` safe to press because the first press never quits.
 
-The 10-second install that ends accidental quits and feels familiar if you use Claude Code / Codex CLI.
-
-## What it does
-
-- **Typing something → `ctrl+c` saves it, never quits.** Your text is stashed so you can bring it back via “Stash pop” in the command palette (`prompt.stash.pop`). A small toast confirms it was saved.
-- **Empty prompt, nothing running → `ctrl+c` twice quits.** The first press shows “press again to exit”. The second press within a short moment quits.
-- **Empty prompt, agent running → `ctrl+c` twice stops the agent first.** The first press shows “press again to interrupt”. While the agent is running, `ctrl+c` never quits — quit again once it is idle.
+- **When you have something typed** -> it saves (stash) the text first to clear the prompt.
+- **When you have agent running** -> it behaves like if you press `Esc` to stop the agent first.
+- **When nothing is running and typed** -> it shows "press again to exit" and only the second press within a short moment quits.
 
 No network access, no files written, nothing running in the background.
+
+The 10-second install that ends accidental quits and feels familiar if you use Claude Code / Codex CLI.
 
 Requires OpenCode `>= 2`.
 
@@ -40,7 +38,7 @@ Then restart the TUI.
 
 ## Options
 
-Tune the plugin in the same `cli.json` file:
+Tune the plugin in the `cli.json` file:
 
 ```json
 {
@@ -51,13 +49,13 @@ Tune the plugin in the same `cli.json` file:
 | Option | Default | What it changes |
 | ------ | ------- | --------------- |
 | `window` | `1500` | How quickly the second press must follow to quit, in milliseconds. Lower is stricter. Must be `> 0`. |
-| `interrupt` | `true` | Empty prompt while the agent is running: stop the agent first (`true`), or offer to quit instead (`false`, then use `escape` to stop the agent). |
+| `interrupt` | `true` | Empty prompt while the agent is running: stop the agent first (`true`), or offer to quit instead (`false`). |
 | `stash` | `true` | What happens to typed text on `ctrl+c`: save it for restore (`true`), or discard it (`false`). |
 | `key` | `ctrl+c` | Which key is guarded. Must be a non-empty key string. |
 
-Bad values fall back to defaults — a typo never crashes the TUI.
+Bad values fall back to defaults - a typo in config never crashes the TUI.
 
-Revert to discarding text instead of saving it:
+Revert to OpenCode default of discarding text instead of saving it:
 
 ```json
 {
@@ -65,7 +63,7 @@ Revert to discarding text instead of saving it:
 }
 ```
 
-Revert to never interrupting with `ctrl+c`:
+Revert to OpenCode default of never interrupting with `ctrl+c`:
 
 ```json
 {
@@ -87,7 +85,7 @@ Another keybinding is winning over this plugin. As a fallback, free up the built
 
 ## Development
 
-No install needed for local testing — symlink this repo into a test project:
+No install needed for local testing - symlink this repo into a project where you want to test it:
 
 ```sh
 mkdir -p .opencode/plugins
@@ -105,12 +103,12 @@ Restart the TUI and the plugin loads from the symlink.
 
 ## Notes
 
-- Attached files without typed text count as “empty” — the plugin looks at text only.
-- Whitespace-only input counts as empty.
+- Attached files without typed text count as empty prompt - the plugin looks at text only.
+- Whitespace-only input counts as empty prompt.
 
 ## Credits
 
-Inspired by `tannerbruhn/opencode-double-ctrl-c` for OpenCode v1. This plugin reworks the behavior for v2 only (v2-only, `interrupt: true` by default for Claude Code / Codex CLI-like muscle memory).
+Inspired by `tannerbruhn/opencode-double-ctrl-c` for OpenCode v1.
 
 ## Support
 

@@ -16,10 +16,7 @@ Requires OpenCode `>= 2`.
 
 ## Install
 
-> [!NOTE]
-> TODO (pre-publish): the GitHub repo and npm package are not published yet. This section will be verified once they are online.
-
-Once published, preferred install:
+Preferred install:
 
 ```sh
 opencode plugin add opencode-v2-double-ctrl-c
@@ -112,6 +109,6 @@ Inspired by `tannerbruhn/opencode-double-ctrl-c` for OpenCode v1.
 
 ## Support
 
-- Issues: `https://github.com/tojaj/opencode-v2-double-ctrl-c/issues` (TODO: verify once the repo is published)
+- Issues: `https://github.com/tojaj/opencode-v2-double-ctrl-c/issues`
 - Version history: see `CHANGELOG.md`
 - License: MIT

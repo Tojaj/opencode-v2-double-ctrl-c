@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@opencode/plugin": ">=2",
-    "typescript": "^5.9.0"
+    "typescript": "^7.0.2"
   },
   "engines": {
     "opencode": ">=2"

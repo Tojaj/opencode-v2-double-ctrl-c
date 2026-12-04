@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "opencode-v2-double-ctrl-c",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Double-press ctrl+c to clear the prompt or exit the OpenCode v2 TUI (Claude Code / Codex CLI parity).",
   "license": "MIT",
   "type": "module",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- README pre-publish TODOs removed now the repo is public.
+- Dev toolchain: TypeScript 7.0.2, `@opencode/plugin` 2.4.2; CI uses
+  `actions/setup-node` 7.1.0. No shipped-code changes.
+
 ## 0.3.1
 
 - Interrupt toast now matches the host two-press `Esc` behavior: it reads

@@ -25,6 +25,10 @@ Read CONTRIBUTING.md when you are about to contribute (commit, etc.).
 - For `opencode.cafe` submission: keep the description accurate, the
   `cli.json` install instructions working, and the fork rationale
   (v2-only, `interrupt: true` default) visible in README.md.
+- When bumping `version` in `package.json`, update `CHANGELOG.md`, tag the
+  release commit with a matching annotated tag
+  (`git tag -a vX.Y.Z -m "vX.Y.Z: <summary>" <commit>`) and push it;
+  never leave a version bump untagged.
 
 ## AI attribution
 

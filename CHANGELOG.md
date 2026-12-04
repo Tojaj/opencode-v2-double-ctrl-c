@@ -9,6 +9,8 @@
 - README corrected: while a turn is running `ctrl+c` never exits (exit
   applies once idle); the host statusline names `esc` but `ctrl+c` arms
   the same host counter.
+- README rewritten for regular users: plain-language behavior up front,
+  internals demoted to Notes/Credits, local symlink testing documented.
 
 ## 0.3.0
 

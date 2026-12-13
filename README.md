@@ -1,5 +1,13 @@
 # Double Ctrl+C plugin for OpenCode v2
 
+[![npm version](https://img.shields.io/npm/v/opencode-v2-double-ctrl-c.svg)](https://www.npmjs.com/package/opencode-v2-double-ctrl-c)
+[![License: MIT](https://img.shields.io/npm/l/opencode-v2-double-ctrl-c.svg)](https://github.com/tojaj/opencode-v2-double-ctrl-c/blob/main/LICENSE)
+[![CI](https://github.com/tojaj/opencode-v2-double-ctrl-c/actions/workflows/ci.yaml/badge.svg)](https://github.com/tojaj/opencode-v2-double-ctrl-c/actions/workflows/ci.yaml)
+[![Socket Badge](https://badge.socket.dev/npm/package/opencode-v2-double-ctrl-c)](https://badge.socket.dev/npm/package/opencode-v2-double-ctrl-c)
+[![npm downloads](https://img.shields.io/npm/dm/opencode-v2-double-ctrl-c.svg)](https://www.npmjs.com/package/opencode-v2-double-ctrl-c)
+[![install size](https://packagephobia.com/badge?p=opencode-v2-double-ctrl-c)](https://packagephobia.com/result?p=opencode-v2-double-ctrl-c)
+[![opencode >=2](https://img.shields.io/badge/opencode-%3E%3D2-blue)](https://github.com/tojaj/opencode-v2-double-ctrl-c#install)
+
 **Stop quitting OpenCode by accident**
 
 This is a plugin for the OpenCode v2 (CLI/TUI) that makes `ctrl+c` safe to press because the first press never quits.
